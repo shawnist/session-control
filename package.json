@@ -1,0 +1,25 @@
+{
+  "name": "session-control",
+  "version": "0.1.259",
+  "private": true,
+  "type": "module",
+  "description": "Connect a local Universal Audio LUNA session to Claude Desktop or ChatGPT.",
+  "author": "Shawn Rasson",
+  "repository": "github:shawnist/session-control",
+  "engines": {
+    "node": ">=22.4.0"
+  },
+  "scripts": {
+    "start": "node src/local-mcp.js",
+    "test": "node --test",
+    "build": "node scripts/build.mjs",
+    "verify:release": "python3 test/verify_release.py"
+  },
+  "dependencies": {
+    "typescript": "5.9.3"
+  },
+  "devDependencies": {
+    "@anthropic-ai/mcpb": "2.1.2",
+    "fflate": "0.8.4"
+  }
+}

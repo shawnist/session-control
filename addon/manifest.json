@@ -1,0 +1,25 @@
+{
+    "package_name": "LUNA MCP",
+    "id": "com.shawnist.luna-mcp",
+    "title": "Session Control: A LUNA MCP",
+    "name": "Session Control: A LUNA MCP",
+    "version": "0.0.0",
+    "manufacturer": "shawnist",
+    "description": [
+        "An extra pair of hands in LUNA. Tell Claude or ChatGPT what you’d like to change in your open session. ",
+        "Adjust sends and automation, set up plug-ins, edit MIDI parts, or set a loop for another take.\n",
+        "Includes installers for Claude Desktop and ChatGPT and shows when an assistant last used the open session."
+    ],
+    "categories": [
+        "AI Tools",
+        "Mixing & Mastering"
+    ],
+    "sdk_version": "3.1.2",
+    "min_luna_version": "3.1.2",
+    "engines": [
+        "luna"
+    ],
+    "html": "index.html",
+    "target": "browser",
+    "icon": "icon.png"
+}

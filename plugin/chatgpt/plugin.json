@@ -1,0 +1,16 @@
+{
+  "name": "luna-mcp",
+  "version": "0.0.0",
+  "description": "Use ChatGPT to inspect tracks, adjust sends, set up plug-ins and edit MIDI in your open LUNA session.",
+  "author": { "name": "shawnist" },
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "LUNA MCP",
+    "shortDescription": "Talk to your LUNA session",
+    "longDescription": "Tell ChatGPT what you’d like to change in the LUNA session open on this computer. Adjust levels and sends, choose plug-ins you own, set a loop, or edit a MIDI part. Ask about a track to check that ChatGPT is connected to the right session.",
+    "developerName": "shawnist",
+    "category": "Productivity",
+    "capabilities": ["Read", "Write"],
+    "defaultPrompt": "What's on my lead vocal, and is anything soloed or muted?"
+  }
+}

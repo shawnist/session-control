@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Session Control: A LUNA MCP</title>
+  <style>
+    :root{color-scheme:dark;--bg:#141414;--card:#1d1d1d;--line:#383838;--text:#f1f1ef;--muted:#bcbcb9;--dim:#a3a3a0;--accent:#f7c449;font:14px/1.48 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;color:var(--text);background:var(--bg)}
+    *{box-sizing:border-box}
+    body,h1,h2,h3,p,ol,dl,dd,blockquote{margin:0}
+    main{width:100%;max-width:540px;margin:0 auto;padding:20px 15px;background:var(--bg)}
+    header{margin:0 2px 19px}
+    .brand{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+    .brand-symbol{display:block;flex:none;width:54px;height:54px;}
+    .brand-type{min-width:0}
+    .brand-type h1{font:600 clamp(22px,6.5vw,28px)/1.1 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;letter-spacing:-.02em;color:#f4f1e9}
+    .descriptor{display:block;margin-top:4px;font-size:10px;text-transform:uppercase;letter-spacing:.15em;color:#b7b4ab}
+    header .intro-line{margin:0 0 3px;color:var(--text);font-size:15px}
+    header p{color:var(--muted);font-size:13px}
+    .tasks{display:grid;grid-template-columns:.8fr 1.35fr 1fr;gap:3px;padding:3px;margin-bottom:12px;border:1px solid var(--line);border-radius:9px;background:#191919}
+    .tasks a{min-height:41px;display:grid;place-content:center;text-align:center;text-decoration:none;color:var(--muted);font-weight:400;font-size:13px;border-radius:6px}
+    .task{scroll-margin-top:210px;border:1px solid #303030;border-radius:10px;padding:16px;background:var(--card)}
+    h2,legend{font-size:18px;font-weight:500;line-height:1.25;letter-spacing:-.02em}
+    fieldset{border:0;margin:0;padding:0;min-width:0;display:grid;position:relative;grid-template-columns:1fr 1fr;gap:8px}
+    legend{padding:0;margin-bottom:12px}
+    .choice{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+    label{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;padding:9px 5px 10px;background:#181818;border:1px solid var(--line);border-radius:8px;cursor:pointer}
+    label img{display:block;width:42px;height:42px;order:0}
+    .app-name{order:1;font-size:13px;font-weight:500}
+    .tag{order:2;font-size:11px;color:var(--dim)} .preferred{color:#e6c880}
+    .choice:checked+label{background:#252219;border-color:var(--accent)}
+    .radio{display:none}.choice:checked+label .radio{display:block;position:absolute;right:9px;top:9px;width:12px;height:12px;border-radius:50%;background:var(--accent)}
+    .radio::after{content:"";position:absolute;left:4px;top:2px;width:2px;height:5px;border:solid #352a10;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+    :focus-visible,.choice:focus-visible+label{outline:2px solid #ffe4a0;outline-offset:2px}
+    .instructions{grid-column:1/-1}
+    .action{height:43px;width:100%;border:0;border-radius:8px;color:#181509;background:var(--accent);font:500 14px/1.3 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;opacity:1}
+    .instructions p,.intro,.walk p,.fix p,.more-note,dd{font-size:13px;color:var(--muted);line-height:1.5}
+    .instructions p{margin-top:9px}.instructions .model{font-size:12px;color:var(--dim)}
+    strong,b{font-weight:400;color:var(--text)}
+    .inline{color:var(--text);text-underline-offset:2px}
+    .next{display:inline-flex;align-items:center;min-height:42px;color:var(--text);font-size:13px;font-weight:400;text-underline-offset:3px}
+    .next::after{content:" →";margin-left:5px;color:var(--accent)}
+    #setup .next{margin-top:12px;padding-top:7px;border-top:1px solid var(--line);width:100%}
+    .walk{list-style:none;counter-reset:step;padding:0;margin-top:14px}
+    .walk li{position:relative;counter-increment:step;padding-left:32px;margin:0 0 17px}
+    .walk li::before{content:counter(step);position:absolute;left:0;top:0;width:22px;height:22px;border:1px solid #4d4736;border-radius:50%;background:#2a261c;color:#f6d880;text-align:center;font-size:12px;line-height:20px;font-weight:500}
+    h3{font-size:15px;line-height:1.45;font-weight:500}
+    .walk p{margin-top:2px}
+    blockquote{border-left:2px solid var(--accent);background:#26241e;padding:9px 12px;font-size:14px;line-height:1.45;color:#f6edd7;user-select:all}
+    .walk blockquote{margin-top:7px}
+    .result{padding:11px 13px;background:#232925;border-left:2px solid #89ac94;margin-bottom:18px}
+    .result h3{color:#cfe3d4}.result p{font-size:13px;color:#d6ddd7;margin-top:3px}
+    .fix{border-top:1px solid var(--line)}
+    .fix h3{margin:12px 0 3px}
+    details+details{border-top:1px solid var(--line)}
+    summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;font-size:13px;font-weight:400}
+    summary::-webkit-details-marker{display:none}
+    summary::after{content:"";width:6px;height:6px;flex:none;border:solid var(--dim);border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin-right:3px}
+    details[open]>summary::after{transform:rotate(225deg)}
+    .fix p,.more-note{margin:0 0 10px}
+    #requests blockquote{margin:12px 0 14px}#requests details{border-top:1px solid var(--line)}
+    dl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px}dt{font-size:13px;font-weight:500}
+    [hidden]{display:none !important}
+    .tasks a[aria-current="location"]{background:#383838;color:#fff}
+    .action{cursor:pointer}
+    .action:disabled,.link:disabled{opacity:.6;cursor:default}
+    .state{margin-bottom:12px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 13px}
+    .state.warn{border-color:#756136}
+    .state h2{font-size:14px;letter-spacing:0}
+    .state p,.state a,.message,.bundle{font-size:12px;color:var(--muted)}
+    .state a{color:var(--text)}
+    .state p:empty,.message:empty{display:none}
+    .message{grid-column:1/-1;color:#f2c797;overflow-wrap:anywhere}
+    .link{font:inherit;color:var(--text);border:0;background:none;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:4px 0}
+    .installers{font-size:13px;margin:0 0 10px}
+    .bundle{margin-top:9px}
+    video{display:block;width:100%;margin:12px 0 14px;border-radius:8px}
+    @media(min-width:560px){main{padding:24px}}
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="brand">
+        <img class="brand-symbol" alt="" width="54" height="54" src="icons/header.png">
+        <div class="brand-type"><h1>Session Control</h1><span class="descriptor">A LUNA MCP</span></div>
+      </div>
+      <p class="intro-line">An extra pair of hands in LUNA.</p>
+      <p>Tell Claude or ChatGPT what you’d like to change in your LUNA session.</p>
+    </header>
+    <nav class="tasks" aria-label="What do you want to do?">
+      <a href="#setup" aria-current="location">Set up</a>
+      <a href="#connect">Check connection</a>
+      <a href="#requests">Try a request</a>
+    </nav>
+    <section id="status" class="state" aria-labelledby="status-title" hidden>
+      <h2 id="status-title"></h2>
+      <p id="status-detail"></p>
+      <a id="update-link" href="#setup" hidden>Update your app</a>
+    </section>
+    <section id="setup" class="task" aria-label="Set up your app">
+      <fieldset>
+        <legend>Choose your app</legend>
+        <input class="choice" type="radio" name="assistant" id="pick-claude" value="claude" aria-labelledby="claude-name" aria-describedby="claude-state" checked>
+        <label for="pick-claude"><img src="icons/claude.png" width="40" height="40" alt=""><span class="tag preferred" id="claude-state">Preferred</span><span class="app-name" id="claude-name">Claude Desktop</span><span class="radio" aria-hidden="true"></span></label>
+        <input class="choice" type="radio" name="assistant" id="pick-chatgpt" value="chatgpt" aria-labelledby="chatgpt-name" aria-describedby="chatgpt-state">
+        <label for="pick-chatgpt"><img src="icons/chatgpt.png" width="40" height="40" alt=""><span class="tag beta" id="chatgpt-state">Beta</span><span class="app-name" id="chatgpt-name">ChatGPT</span><span class="radio" aria-hidden="true"></span></label>
+        <div class="instructions" id="how-claude">
+          <button id="reveal" class="action" type="button" disabled>Show extension in Finder</button>
+          <p>Double-click <strong>LUNA MCP for Claude</strong>, then choose <strong>Install</strong> in Claude Desktop.</p>
+          <p class="model">Suggested model · <strong>Opus 5.5 Medium</strong></p>
+        </div>
+        <div class="instructions" id="how-chatgpt" hidden>
+          <button id="reveal-chatgpt" class="action" type="button" disabled>Show installer in Finder</button>
+          <p>Double-click <strong>Install LUNA MCP for ChatGPT</strong>. <span id="chatgpt-run">Terminal downloads Node.js if needed.</span> When setup finishes, quit and reopen ChatGPT.</p>
+        </div>
+        <p id="msg" class="message" role="status"></p>
+      </fieldset>
+      <a id="skip" class="next" href="#connect">Installed? Check your connection</a>
+    </section>
+    <section id="connect" class="task" hidden aria-labelledby="check-title">
+      <h2 id="check-title">Check your connection</h2>
+      <ol class="walk">
+        <li><h3>Open a session in LUNA</h3><p>Choose a session with at least one track. Leave it open on the same computer as your desktop app.</p></li>
+        <li><h3>Ask about a real track</h3><p>Start a new chat in Claude Desktop or ChatGPT and send this:</p>
+          <blockquote>“Use LUNA MCP to name a track in my session and tell me whether it’s muted.”</blockquote>
+          <p>If your app asks to use LUNA MCP for this check, allow it.</p>
+        </li>
+      </ol>
+      <div class="result"><h3>How to tell it worked</h3><p>Find the named track in LUNA. If its name and mute status match the reply, your app can read this session.</p></div>
+      <div class="fix"><h3>If the check fails</h3>
+        <details><summary>My app can’t find LUNA MCP</summary>
+          <p><strong>Claude Desktop</strong><br>Look for LUNA MCP in extension settings. If it’s missing, use <a class="inline" href="#setup">Set up</a> to install it. If it’s turned off, enable it. Reopen Claude Desktop and try a new chat.</p>
+          <p><strong>ChatGPT</strong><br>The installer should finish with “Installed in ChatGPT.” If it says “Not installed,” follow the error shown and rerun it. After it succeeds, quit and reopen ChatGPT and try a new chat.</p>
+          <div class="installers">Show installer in <span id="file-manager">Finder</span> · <button type="button" id="reinstall" class="link" disabled>Claude</button> · <button type="button" id="reinstall-chatgpt" class="link" disabled>ChatGPT</button></div>
+          <p id="footer-msg" class="message" role="status"></p>
+        </details>
+        <details><summary>My app can’t see the right tracks</summary><p>Bring the intended session to the front in LUNA. Wait for the tracks to load, then send the same question again. If it still fails, keep the exact error message to share when asking for help.</p></details>
+      </div>
+      <a class="next" href="#requests">Explore example requests</a>
+      <p id="version" class="bundle" hidden></p>
+    </section>
+    <section id="requests" class="task" hidden aria-labelledby="try-title">
+      <h2 id="try-title">Try a mix move</h2>
+      <video id="clip" muted loop playsinline autoplay hidden></video>
+      <blockquote id="chat">“Fade the vocal reverb out over bars 21 to 29.”</blockquote>
+      <details><summary>More things you can do</summary>
+        <p class="more-note">These examples are just a starting point. For a fuller list, ask Claude or ChatGPT, “What else can you help me do in LUNA?”</p>
+        <dl>
+          <dt>Mix</dt><dd>Adjust levels, pan, sends and automation.</dd>
+          <dt>Plug-ins</dt><dd>Find an effect, insert it or choose a preset.</dd>
+          <dt>Arrange</dt><dd>Set a loop or mark a song section.</dd>
+          <dt>MIDI</dt><dd>Write chords or edit a part.</dd>
+          <dt>Render</dt><dd>Bounce tracks or export audio.</dd>
+        </dl>
+      </details>
+    </section>
+  </main>
+  <script src="vendor/luna.global.js"></script>
+  <script src="logic.js"></script>
+  <script src="bundle.js" onerror="void 0"></script>
+  <script src="main.js"></script>
+</body>
+</html>
