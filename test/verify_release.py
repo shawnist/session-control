@@ -17,7 +17,8 @@ ROOT = Path(__file__).resolve().parents[1]
 TOOLS = {"studio_steps", "studio_sheet", "studio_run", "reference", "undo", "report_issue"}
 CLAUDE = "LUNA MCP for Claude.mcpb"
 CHATGPT = "chatgpt-plugin.codexplugin"
-MAC_INSTALL = "Install LUNA MCP for ChatGPT.command"
+MAC_INSTALL = "Install LUNA MCP for ChatGPT.zip"
+MAC_COMMAND = "Install LUNA MCP for ChatGPT.command"
 WIN_INSTALL = "Install LUNA MCP for ChatGPT.cmd"
 POWERSHELL = "install-chatgpt-windows.ps1"
 PANEL = {
@@ -124,9 +125,12 @@ def check(path):
         assert manifest["version"] == json_at(archive, root + "bundle.json")["version"] == version
         icon = archive.read(root + manifest["icon"])
         assert icon[:8] == b"\x89PNG\r\n\x1a\n" and struct.unpack(">II", icon[16:24]) == (512, 512)
-        assert archive.getinfo(root + MAC_INSTALL).external_attr >> 16 & 0o111
-        subprocess.run(["sh", "-n"], input=archive.read(root + MAC_INSTALL), check=True)
-        assert CHATGPT.encode() in archive.read(root + MAC_INSTALL)
+        # LUNA unpacks Add Ons without POSIX modes; the zipped installer keeps its execute bit.
+        mac = contexts.enter_context(ZipFile(BytesIO(archive.read(root + MAC_INSTALL))))
+        assert files(mac) == {MAC_COMMAND}, "unexpected Mac installer contents"
+        assert mac.getinfo(MAC_COMMAND).external_attr >> 16 & 0o111
+        subprocess.run(["sh", "-n"], input=mac.read(MAC_COMMAND), check=True)
+        assert CHATGPT.encode() in mac.read(MAC_COMMAND)
         assert POWERSHELL.encode() in archive.read(root + WIN_INSTALL) and b"\r\n" in archive.read(root + WIN_INSTALL)
         assert CHATGPT.encode() in archive.read(root + POWERSHELL) and b"install-chatgpt.mjs" in archive.read(root + POWERSHELL)
 

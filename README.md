@@ -9,7 +9,7 @@ An extra pair of hands in LUNA. Ask Claude Desktop or ChatGPT to adjust a send, 
 1. Install LUNA 3.1.2 or later and your preferred desktop app on the same computer. Download the `.lunaaddon` file from the [project’s GitHub Releases](https://github.com/shawnist/session-control/releases) and double-click it.
 2. Open a session with at least one track. Open **Session Control** from LUNA’s Add Ons browser, then choose **Set up**.
 3. For **Claude Desktop**, choose **Show extension** and double-click **LUNA MCP for Claude.mcpb**. Confirm the installation in Claude Desktop.
-4. For **ChatGPT (beta)**, choose **Show installer** and double-click the Mac `.command` or Windows `.cmd` file. Wait for **Installed in ChatGPT**, then quit and reopen ChatGPT.
+4. For **ChatGPT (beta)**, choose **Show installer** and on a Mac double-click the **Install LUNA MCP for ChatGPT** zip, then the `.command` installer it unpacks beside it (LUNA doesn't keep file permissions when it installs an Add On, so the installer ships zipped). On Windows, double-click the `.cmd` file. Wait for **Installed in ChatGPT**, then quit and reopen ChatGPT.
 5. In a new chat, ask **“What’s the name of the first audio track in my LUNA session, and is it muted?”** Compare the answer with that track in LUNA. If the app cannot see the track, open **Check connection** in the add-on for troubleshooting.
 
 Once connected, try **“Set a loop from bar 9 to bar 17”** or **“What plug-ins are on my vocal track?”** The **Try a request** tab has more examples.

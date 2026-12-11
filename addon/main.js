@@ -108,7 +108,8 @@ async function main() {
   $('reveal').textContent = `Show extension in ${finder}`;
   $('reveal-chatgpt').textContent = `Show installer in ${finder}`;
   $('file-manager').textContent = finder;
-  if (platform === 'windows') $('chatgpt-run').textContent = 'The setup window downloads Node.js if needed.';
+  $('chatgpt-mac').hidden = platform === 'windows';
+  $('chatgpt-windows').hidden = platform !== 'windows';
   for (const radio of document.querySelectorAll('input[name="assistant"]')) {
     radio.addEventListener('change', () => {
       chosen = radio.value;

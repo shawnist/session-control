@@ -64,7 +64,7 @@ const LunaMcpAddOn = {
     windows: 'C:\\ProgramData\\Universal Audio\\LUNA\\Add Ons\\LUNA MCP',
   },
   CLAUDE_FILE: 'LUNA MCP for Claude.mcpb',
-  CHATGPT_FILES: { mac: 'Install LUNA MCP for ChatGPT.command', windows: 'Install LUNA MCP for ChatGPT.cmd' },
+  CHATGPT_FILES: { mac: 'Install LUNA MCP for ChatGPT.zip', windows: 'Install LUNA MCP for ChatGPT.cmd' },
 
   /** This Add On's folder from the icon path LUNA reports (absolute, links resolved), else the default. */
   folder(iconPath, platform) {

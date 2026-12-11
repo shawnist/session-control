@@ -127,7 +127,12 @@ const addon = pack(under('luna-addon', {
   'bundle.js': Buffer.from('globalThis.LUNA_MCP_BUNDLE = ' + JSON.stringify(bundleInfo) + ';\n'),
   'LUNA MCP for Claude.mcpb': claudeBundle,
   'chatgpt-plugin.codexplugin': chatgptBundle,
-  'Install LUNA MCP for ChatGPT.command': read(pluginFiles + 'Install LUNA MCP for ChatGPT.command'),
+  // LUNA drops POSIX modes when it unpacks a .lunaaddon, so a bare .command lands without its execute
+  // bit and macOS refuses to run it. Finder's Archive Utility keeps the 0755 set by pack(), so the Mac
+  // installer ships zipped and the user unpacks it beside the plugin before double-clicking it.
+  'Install LUNA MCP for ChatGPT.zip': pack({
+    'Install LUNA MCP for ChatGPT.command': read(pluginFiles + 'Install LUNA MCP for ChatGPT.command'),
+  }),
   'Install LUNA MCP for ChatGPT.cmd': read(pluginFiles + 'windows/Install LUNA MCP for ChatGPT.cmd'),
   'install-chatgpt-windows.ps1': read(pluginFiles + 'windows/install-chatgpt-windows.ps1'),
 }));
