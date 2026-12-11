@@ -32,4 +32,4 @@ npm test
 npm run build
 ```
 
-Find the installable `.lunaaddon` in `build/`. The package includes the Claude extension, the ChatGPT plugin and installers, and the LUNA panel. To check the package and launch both bundled servers, run `npm run verify:release -- build/luna-mcp-0.1.259.lunaaddon` with Python 3 installed. The LUNA Builder SDK and TypeScript carry their respective license notices in the distribution.
+Find the installable `.lunaaddon` in `build/`. The package includes the Claude extension, the ChatGPT plugin and installers, and the LUNA panel. To check the package and launch both bundled servers, run `npm run verify:release -- build/luna-mcp-0.1.260.lunaaddon` with Python 3 installed. The LUNA Builder SDK and TypeScript carry their respective license notices in the distribution.

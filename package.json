@@ -1,6 +1,6 @@
 {
   "name": "session-control",
-  "version": "0.1.259",
+  "version": "0.1.260",
   "private": true,
   "type": "module",
   "description": "Connect a local Universal Audio LUNA session to Claude Desktop or ChatGPT.",
